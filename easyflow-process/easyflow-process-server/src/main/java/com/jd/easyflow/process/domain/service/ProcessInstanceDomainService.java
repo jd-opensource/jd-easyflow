@@ -117,7 +117,7 @@ public class ProcessInstanceDomainService {
     public static final String EXECUTION_PERSIST_TYPE_EVENT_AND_NEXT = "EVENT_AND_NEXT";
     public static final String EXECUTION_PERSIST_TYPE_NONE = "NONE";
     
-    private String executionPeristType = EXECUTION_PERSIST_TYPE_ALL;
+    private String executionPersistType = EXECUTION_PERSIST_TYPE_ALL;
 
     public PagerResult<ProcessDefinitionForListVO> pageQueryProcessDefinition(PagerCondition pagerQueryReq) {
         return processRepository.pageQueryProcessDefinition(pagerQueryReq);
@@ -202,7 +202,7 @@ public class ProcessInstanceDomainService {
             }
         }
         String engine = (process.getProcess() == null || process.getProcess().getExtProperties() == null) ? null
-                : (String) process.getProcess().getExtProperties().get("engine");
+                : (String) process.getProcess().getExtProperties().get(StdProcessConstants.EXT_PROP_ENGINE);
         
         if (o instanceof ProcessInstanceDTO) {
             ProcessInstanceEntity entity = ProcessInstanceDomainConverter.INSTANCE.convert((ProcessInstanceDTO) o);
@@ -283,13 +283,13 @@ public class ProcessInstanceDomainService {
                 processRepository.updateProcessNodeInstanceByNo(entity);
             }
         } else if (o instanceof ProcessNodeExecutionDTO) {
-            if (EXECUTION_PERSIST_TYPE_NONE.equals(executionPeristType)) {
+            if (EXECUTION_PERSIST_TYPE_NONE.equals(executionPersistType)) {
                 if (log.isDebugEnabled()) {
                     log.debug("Execution persist type is none, no persist");
                 }
                 return;
             }
-            if (EXECUTION_PERSIST_TYPE_NEXT.equals(executionPeristType)) {
+            if (EXECUTION_PERSIST_TYPE_NEXT.equals(executionPersistType)) {
                 ProcessNodeExecutionDTO dto = (ProcessNodeExecutionDTO) o;
                 if (dto.getNextNodeInstances() == null || dto.getNextNodeInstances().length() == 0) {
                     if (log.isDebugEnabled()) {
@@ -297,7 +297,7 @@ public class ProcessInstanceDomainService {
                     }
                     return;
                 }
-            } else if (EXECUTION_PERSIST_TYPE_EVENT_AND_NEXT.equals(executionPeristType)) {
+            } else if (EXECUTION_PERSIST_TYPE_EVENT_AND_NEXT.equals(executionPersistType)) {
                 ProcessNodeExecutionDTO dto = (ProcessNodeExecutionDTO) o;
                 if ((dto.getNextNodeInstances() == null || dto.getNextNodeInstances().length() == 0) && dto.getEventId() == null) {
                     if (log.isDebugEnabled()) {
@@ -431,7 +431,7 @@ public class ProcessInstanceDomainService {
                 Map<String, Object> createNodeInstanceAction = new HashMap<>();
                 createNodeInstanceAction.put("topic", nodeInstanceStatusTopic);
                 ProcessNodeInstanceStatusMessage message = ProcessInstanceDomainConverter.INSTANCE.convert2Msg(entity);
-                String status = "fsm".equals(engine) ? "INACTIVE" : "ACTIVE";
+                String status = StdProcessConstants.ENGINE_FSM.equals(engine) ? "INACTIVE" : "ACTIVE";
                 message.setStatus(status);
                 createNodeInstanceAction.put("bizData", JSON.toJSONString(message));
                 createNodeInstanceAction.put("type", ProcessConstants.TXN_ACTION_MSG);
@@ -443,7 +443,7 @@ public class ProcessInstanceDomainService {
                 closeProcessInstanceAction.put("bizData", JSON.toJSONString(message));
                 closeProcessInstanceAction.put("type", ProcessConstants.TXN_ACTION_MSG);
                 actionList.add(closeProcessInstanceAction);
-            } else if ("ACTIVE".equals(entity.getStatus()) && "fsm".equals(engine)) {
+            } else if ("ACTIVE".equals(entity.getStatus()) && StdProcessConstants.ENGINE_FSM.equals(engine)) {
                 Map<String, Object> inactiveNodeInstanceAction = new HashMap<>();
                 inactiveNodeInstanceAction.put("topic", nodeInstanceStatusTopic);
                 ProcessNodeInstanceStatusMessage message = ProcessInstanceDomainConverter.INSTANCE.convert2Msg(entity);
@@ -478,7 +478,7 @@ public class ProcessInstanceDomainService {
             if (Objects.equals(oldEntity.getStatus(), newEntity.getStatus())) {
                 return;
             }
-            if ("CLOSE".equals(newEntity.getStatus()) && "INACTIVE".equals(oldEntity.getStatus()) && "flow".equals(engine)) {
+            if ("CLOSE".equals(newEntity.getStatus()) && "INACTIVE".equals(oldEntity.getStatus()) && StdProcessConstants.ENGINE_FLOW.equals(engine)) {
                 Map<String, Object> activeNodeInstanceAction = new HashMap<>();
                 activeNodeInstanceAction.put("type", ProcessConstants.TXN_ACTION_MSG);
                 activeNodeInstanceAction.put("topic", nodeInstanceStatusTopic);
@@ -575,7 +575,7 @@ public class ProcessInstanceDomainService {
             queryTaskReqVO.setProcessInstanceNo(instanceNo);
             queryTaskReqVO.setStatus(TASK_STATUS_PENDING);
             List<ProcessTaskEntity> processTaskEntities = processTaskRepository.queryTask(queryTaskReqVO);
-            if (processTaskEntities != null) {
+            if (processTaskEntities != null && !processTaskEntities.isEmpty()) {
                 log.info("Executing task num:{}", processTaskEntities.size());
                 for (ProcessTaskEntity processTaskEntity : processTaskEntities) {
                     processTaskEntity.setStatus(TASK_STATUS_CANCELED);
@@ -585,9 +585,8 @@ public class ProcessInstanceDomainService {
                     ProcessTaskEventEntity event = new ProcessTaskEventEntity();
                     event.setTaskNo(processTaskEntity.getTaskNo());
                     event.setEventNo(CodeGenerateHelper.generateCode("PROCESS_TASK_EVENT", "PTE"));
-                    event.setEventTime(interruptTime);
+                    event.setEventTime(interruptTime == null ? new Date() : interruptTime);
                     event.setEventUser(interruptUser);
-                    event.setEventTime(new Date());
                     event.setEventType(ProcessTaskConstants.TASK_EVENT_CANCELED);
                     processTaskRepository.save(event);
                     ProcessTaskStatusMessage processTaskStatusMessage = ProcessTaskDomainConverter.INSTANCE
@@ -599,7 +598,7 @@ public class ProcessInstanceDomainService {
                     postActionList.add(createTaskAction);
                 }
             } else {
-                log.error("Process instance {} has no executing task", instanceNo);
+                log.info("Process instance {} has no executing task", instanceNo);
             }
     }
 
@@ -637,7 +636,7 @@ public class ProcessInstanceDomainService {
         queryTaskReqVO.setProcessInstanceNo(instanceNo);
         queryTaskReqVO.setStatus(TASK_STATUS_PENDING);
         List<ProcessTaskEntity> processTaskEntities = processTaskRepository.queryTask(queryTaskReqVO);
-        if (processTaskEntities != null) {
+        if (processTaskEntities != null && !processTaskEntities.isEmpty()) {
             log.info("Executing task num:{}", processTaskEntities.size());
             for (ProcessTaskEntity processTaskEntity : processTaskEntities) {
                 processTaskEntity.setStatus(TASK_STATUS_CANCELED);
@@ -647,9 +646,9 @@ public class ProcessInstanceDomainService {
                 ProcessTaskEventEntity event = new ProcessTaskEventEntity();
                 event.setTaskNo(processTaskEntity.getTaskNo());
                 event.setEventNo(CodeGenerateHelper.generateCode("PROCESS_TASK_EVENT", "PTE"));
-                event.setEventTime(cancelProcessInstanceReq.getCancelTime());
+                event.setEventTime(cancelProcessInstanceReq.getCancelTime() == null ? new Date()
+                        : cancelProcessInstanceReq.getCancelTime());
                 event.setEventUser(cancelProcessInstanceReq.getCancelUser());
-                event.setEventTime(new Date());
                 event.setEventType(ProcessTaskConstants.TASK_EVENT_CANCELED);
                 processTaskRepository.save(event);
                 if (taskProperties != null && taskProperties.get("taskStatusMessage") != null) {
@@ -806,12 +805,12 @@ public class ProcessInstanceDomainService {
         this.executionPersistPolicy = executionPersistPolicy;
     }
 
-    public String getExecutionPeristType() {
-        return executionPeristType;
+    public String getExecutionPersistType() {
+        return executionPersistType;
     }
 
-    public void setExecutionPeristType(String executionPeristType) {
-        this.executionPeristType = executionPeristType;
+    public void setExecutionPersistType(String executionPersistType) {
+        this.executionPersistType = executionPersistType;
     }
 
     public String getProcessInstanceStatusTopic() {

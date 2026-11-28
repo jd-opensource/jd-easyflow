@@ -19,13 +19,13 @@ public class LockManager {
     
     private Locker locker;
     
-    public <T> T doInlock(String unitCode, String bizNo, String scene, Supplier<T> repeatableAction) {
+    public <T> T doInLock(String unitCode, String bizNo, String scene, Supplier<T> repeatableAction) {
         ProcessUnitEntity unit = processUnitRepository.getProcessUnitByCode(unitCode);
         Integer lockSeconds = (Integer) unit.getConfig(ProcessUnitConstants.CONF_LOCK_SECONDS);
         if (lockSeconds == null) {
             lockSeconds = ProcessUnitConstants.DEFAULT_LOCK_SECONDS;
         }
-        return locker.doInlock(ProcessUnitConstants.LOCK_BIZ_TYPE, unitCode + ProcessUnitConstants.LOCK_KEY_SEP + bizNo,
+        return locker.doInLock(ProcessUnitConstants.LOCK_BIZ_TYPE, unitCode + ProcessUnitConstants.LOCK_KEY_SEP + bizNo,
                 lockSeconds, ProcessUnitConstants.DEFAULT_WAIT_SECONDS, () -> {
                     return repeatableAction.get();
                 });

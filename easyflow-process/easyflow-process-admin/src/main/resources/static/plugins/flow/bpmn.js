@@ -1369,38 +1369,51 @@
         var $commentParent = $comment.parent();
         var width = extProperties && extProperties.commentWidth ? extProperties.commentWidth : 110;
         $comment.width(width);
+        // The overlay is scaled together with the canvas, so the hit test has to use
+        // the visual box (getBoundingClientRect); otherwise the resize border becomes
+        // unreachable as soon as the diagram is zoomed out.
+        var commentHitType = function(e) {
+            var rect = $comment[0].getBoundingClientRect();
+            if (e.clientX <= rect.right && rect.right - e.clientX < 5) {
+                return "width";
+            } else if (e.clientX - rect.left < 5 || e.clientY - rect.top < 5 || rect.bottom - e.clientY < 5) {
+                return "drag";
+            }
+            return null;
+        };
+        // Visual scale of the overlay (canvas zoom combined with the overlay scale
+        // applied by bpmn-js); used to convert screen pixels to diagram coordinates.
+        var commentScale = function() {
+            var rect = $comment[0].getBoundingClientRect();
+            var cssWidth = $comment.width();
+            return cssWidth ? (rect.width / cssWidth) : 1;
+        };
+        // The overlay container is positioned in diagram coordinates, so screen
+        // offsets have to be divided by the canvas zoom when moving it.
+        var commentZoom = function() {
+            return _self.bpmnModeler.get('canvas').zoom() || 1;
+        };
         // Drag event
         $comment.on("mousemove", function(e){
-            var offset = $comment.offset();
-            if ((offset.left + $comment.width() - e.pageX) < 5) {
-                $comment.css("cursor", "e-resize");
-            } else if (e.pageX-offset.left < 5 || e.pageY-offset.top<5 || offset.top+$comment.height() - e.pageY < 5) {
-                $comment.css("cursor", "move");
-            } else {
-                $comment.css("cursor", "auto");
-            }  
+            var hitType = commentHitType(e);
+            $comment.css("cursor", hitType == "width" ? "e-resize" : (hitType == "drag" ? "move" : "auto"));
         });
         $comment.on("mousedown", function(e) {
+            // pageX/pageY keep the delta stable even if the page scrolls while dragging
             $comment.pageX = e.pageX;
             $comment.pageY = e.pageY;
-            var offset = $comment.offset();
-            if ((offset.left + $comment.width() - e.pageX) < 5) {
-                $comment.eventType = 'width';
-                $comment.css("cursor", "e-resize");
-            } else if (e.pageX-offset.left < 5 || e.pageY-offset.top<5 || offset.top+$comment.height() - e.pageY < 5) {
-                $comment.eventType = "drag";
-                $comment.css("cursor", "move");
-            } else {
-                $comment.eventType = null;
-                $comment.css("cursor", "auto");
-            }
+            $comment.eventType = commentHitType(e);
+            $comment.css("cursor", $comment.eventType == "width" ? "e-resize" : ($comment.eventType == "drag" ? "move" : "auto"));
             var mousemoveFunction = function(e) {
+                // Screen pixels -> diagram coordinates
+                var ratio = 1 / commentScale();
                 if ($comment.eventType == "drag") {
-                    var top = pos.top + (e.pageY - $comment.pageY);
-                    var left = pos.left + (e.pageX - $comment.pageX);
+                    var zoom = commentZoom();
+                    var top = pos.top + (e.pageY - $comment.pageY) / zoom;
+                    var left = pos.left + (e.pageX - $comment.pageX) / zoom;
                     $commentParent.css({ top: top + "px", left: left + "px" });
                 } else if ($comment.eventType == 'width') {
-                    var currentWidth = width + (e.pageX - $comment.pageX);
+                    var currentWidth = width + (e.pageX - $comment.pageX) * ratio;
                     $comment.width(currentWidth);
                 }
             };
@@ -1408,14 +1421,16 @@
                 $(document).off("mousemove", mousemoveFunction).off("mouseup", mouseupFunction);
                 var extPropertiesStr = getExtensionBody(bo, "easyflow:ExtProperties");
                 var extProperties = extPropertiesStr ? JSON.parse(extPropertiesStr) : {};
+                var ratio = 1 / commentScale();
                 $comment.css("cursor", "auto");
                 if ($comment.eventType == "drag") {
-                    pos.left += e.pageX - $comment.pageX;
-                    pos.top += e.pageY - $comment.pageY;                   
+                    var zoom = commentZoom();
+                    pos.left += (e.pageX - $comment.pageX) / zoom;
+                    pos.top += (e.pageY - $comment.pageY) / zoom;
                     extProperties.commentPosition = pos;
                     updateExtensionBody(_self.bpmnModeler, bo, "easyflow:ExtProperties", JSON.stringify(extProperties));
                 } else if ($comment.eventType=='width') {
-                    width += e.pageX - $comment.pageX;
+                    width += (e.pageX - $comment.pageX) * ratio;
                     extProperties.commentWidth = width;
                     updateExtensionBody(_self.bpmnModeler, bo, "easyflow:ExtProperties", JSON.stringify(extProperties));
                 }

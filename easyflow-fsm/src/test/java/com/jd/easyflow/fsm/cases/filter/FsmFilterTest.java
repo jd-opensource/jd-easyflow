@@ -83,23 +83,23 @@ public class FsmFilterTest {
         Assert.assertEquals("B", result.getContext().getCurrentState().getId());
     }
     
-//    /**
-//     * Dead loop when filter is empty.
-//     */
-//    @Test
-//    public void testEmptyTransitionFilter() {
-//        FsmManager manager = new FsmManager();
-//        manager.setFsmPath("classpath:fsm/cases/filter/tst_empty_filter_001.json");
-//        manager.init();
-//
-//        Fsm fsm = manager.getFsm("tst_prehandler_filter_001");
-//        
-//        FsmParam param = new FsmParam();
-//        param.setCurrentStateId("A1");
-//        param.setEventId("E1");
-//        FsmResult result = fsm.run(param);
-//        logger.info(result.getState().getId());
-//        logger.info("RESULT:" + JsonUtil.toJsonString(result));
-//        
-//    }
+    /**
+     * A transition filter which breaks the chain(neither invokes next filter nor the invoker)
+     * should not cause dead loop any more.
+     */
+    @Test
+    public void testEmptyTransitionFilter() {
+        FsmManager manager = new FsmManager();
+        manager.setFsmPath("classpath:fsm/cases/filter/tst_empty_filter_001.json");
+        manager.init();
+
+        Fsm fsm = manager.getFsm("tst_empty_filter_001");
+
+        FsmParam param = new FsmParam();
+        param.setEventId("E1");
+        FsmResult result = fsm.run(param);
+        logger.info("RESULT:" + JsonUtil.toJsonString(result));
+        // Transition is not really executed, state should stay on the start state A.
+        Assert.assertEquals("A", result.getState().getId());
+    }
 }

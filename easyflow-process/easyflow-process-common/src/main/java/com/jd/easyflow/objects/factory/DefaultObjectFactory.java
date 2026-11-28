@@ -18,7 +18,7 @@ public class DefaultObjectFactory implements ObjectFactory {
     
     private static final Logger log = LoggerFactory.getLogger(DefaultObjectFactory.class);
 
-    private static final String KEY_SEPERATOR = " ";
+    private static final String KEY_SEPARATOR = " ";
 
     private String configPath = "/config/objectProvider.properties";
 
@@ -53,7 +53,7 @@ public class DefaultObjectFactory implements ObjectFactory {
     public <T> T getObject(Class<T> clazz, String providerId, String objectIdInProvider) {
         String key = clazz.getName();
         if (providerId != null || objectIdInProvider != null) {
-            key += KEY_SEPERATOR + (providerId == null ? "" : providerId) + KEY_SEPERATOR
+            key += KEY_SEPARATOR + (providerId == null ? "" : providerId) + KEY_SEPARATOR
                     + (objectIdInProvider == null ? "" : objectIdInProvider);
         }
         Object o = cache.get(key);

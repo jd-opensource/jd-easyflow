@@ -113,7 +113,7 @@ public abstract class AbstractNodePostHandler implements NodePostHandler {
                 if (data != null) {
                     throw new IllegalArgumentException("data is reserved");
                 }
-                Map<String, Object> context = new HashMap<>(3);
+                Map<String, Object> context = new HashMap<>(4);
                 context.put("definition", map);
                 context.put("node", node);
                 context.put("flow", initContext.getFlow());
@@ -142,7 +142,7 @@ public abstract class AbstractNodePostHandler implements NodePostHandler {
             }
             String createExp = (String) map.get(DefConstants.COMMON_PROP_CREATE_EXP);
             if (createExp != null && initContext.isParseEl()) {
-                Map<String, Object> context = new HashMap<>(3);
+                Map<String, Object> context = new HashMap<>(4);
                 context.put("definition", map);
                 context.put("node", node);
                 context.put("flow", initContext.getFlow());

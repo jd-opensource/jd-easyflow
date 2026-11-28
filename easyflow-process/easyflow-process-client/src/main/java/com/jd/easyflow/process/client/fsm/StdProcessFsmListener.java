@@ -188,7 +188,7 @@ public class StdProcessFsmListener implements FsmEventListener {
                 return Arrays.asList(context.getCurrentState().getId());
             }
             if (context.getParam().getCurrentStateId() != null) {
-                return Arrays.asList(context.getCurrentState().getId());
+                return Arrays.asList(context.getParam().getCurrentStateId());
             }
             if (processInstance == null) {
                 return context.getFsm().getStartStateId() == null ? new ArrayList<String>() : Arrays.asList(context.getFsm().getStartStateId());

@@ -186,7 +186,7 @@ public class ProcessUnitShardingToolService {
         if (!context.isLock()) {
             runnable.run();
         } else {
-            lockService.doInlock(ProcessUnitConstants.LOCK_BIZ_TYPE,
+            lockService.doInLock(ProcessUnitConstants.LOCK_BIZ_TYPE,
                     instance.getProcessUnitCode() + ProcessUnitConstants.LOCK_KEY_SEP + instance.getBizNo(), 10,
                     ProcessUnitConstants.DEFAULT_WAIT_SECONDS, () -> {
                         runnable.run();
@@ -305,7 +305,7 @@ public class ProcessUnitShardingToolService {
         if (!context.isLock()) {
             runnable.run();
         } else {
-            lockService.doInlock(ProcessUnitConstants.LOCK_BIZ_TYPE,
+            lockService.doInLock(ProcessUnitConstants.LOCK_BIZ_TYPE,
                     instance.getProcessUnitCode() + ProcessUnitConstants.LOCK_KEY_SEP + instance.getBizNo(), 10,
                     ProcessUnitConstants.DEFAULT_WAIT_SECONDS, () -> {
                         runnable.run();

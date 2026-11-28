@@ -59,6 +59,7 @@ public class FsmStateLinkCheckFsmParseListener implements FsmParseEventListener 
             config.setCheckStateIsolated(checkStateIsolatedPolicy != CHECK_POLICY_OFF);
             config.setCheckNextStatesNotExists(checkNextStatesNotExistsPolicy != CHECK_POLICY_OFF);
             config.setCheckNonStartStateNoPrevious(checkNonStartStateNoPreviousPolicy != CHECK_POLICY_OFF);
+            config.setCheckNonEndStateNoNext(checkNonEndStateNoNextPolicy != CHECK_POLICY_OFF);
             param.setConfig(config);
             CheckResult result = checker.check(param);
             for (CheckErrorItem item : result.getErrorItemList()) {
@@ -91,6 +92,10 @@ public class FsmStateLinkCheckFsmParseListener implements FsmParseEventListener 
                             + " stateId:" + item.getStateId());
                 }
             }
+            break;
+        }
+        default: {
+            // NOOP
         }
         }
     }

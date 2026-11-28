@@ -34,7 +34,7 @@ public class LockUtil {
         return ObjectFactorys.getDefault().getObject(Locker.class).doInLock(lockBizType, bizKey, repeatableAction);
     }
     
-    public static <T>T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction) {
-        return ObjectFactorys.getDefault().getObject(Locker.class).doInlock(lockBizType, bizKey, lockSecond, waitSecond, repeatableAction);
+    public static <T>T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction) {
+        return ObjectFactorys.getDefault().getObject(Locker.class).doInLock(lockBizType, bizKey, lockSecond, waitSecond, repeatableAction);
     }
 }

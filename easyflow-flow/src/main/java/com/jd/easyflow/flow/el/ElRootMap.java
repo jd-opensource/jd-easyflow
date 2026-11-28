@@ -102,6 +102,7 @@ public class ElRootMap implements Map<String, Object> {
                 break;
             case KEY_RESULT_DATA:
                 value = context == null ? null : (context.getResult() == null ? null : context.getResult().getDataMap());
+                break;
             default:
                 // NOOP
             }

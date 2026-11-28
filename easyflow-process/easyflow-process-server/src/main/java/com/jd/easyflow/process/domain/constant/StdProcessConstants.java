@@ -20,6 +20,11 @@ public class StdProcessConstants {
 
     public static final String PARAM_KEY_FIELD2 = "_KEY_FIELD2";
     public static final String PARAM_EXT_DATA = "_EXT_DATA";
+
+    public static final String EXT_PROP_ENGINE = "_engine";
+    public static final String ENGINE_FLOW = "flow";
+    public static final String ENGINE_FSM = "fsm";
+
     
     public static final String OP_TYPE_CREATE = "CREATE";
     public static final String OP_TYPE_EXECUTE = "EXECUTE";

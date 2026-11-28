@@ -84,7 +84,7 @@ public class SubProcessConverter extends BaseFlowNodeConverter {
             if (flowElement instanceof FlowNode) {
                 FlowNodeConverter nodeConverter = BpmnConverter.getFlowNodeConverterMap().get(flowElement.getClass());
                 if (nodeConverter == null) {
-                    throw new FlowException("Unsupported BPMN elmenet:ID" + flowElement.getId() + " TYPE:"
+                    throw new FlowException("Unsupported BPMN element:ID" + flowElement.getId() + " TYPE:"
                             + flowElement.getClass().getCanonicalName());
                 }
                 Map<String, Object> node = nodeConverter.convert((FlowNode) flowElement, bpmnModel, flowDef);

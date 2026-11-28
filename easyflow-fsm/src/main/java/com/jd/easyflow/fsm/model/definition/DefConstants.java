@@ -10,7 +10,6 @@ public class DefConstants {
     public static final String COMMON_PROP_ID = "id";
     public static final String COMMON_PROP_NAME = "name";
     public static final String COMMON_PROP_EXP = "exp";
-    public static final String COMMON_PROP_FLOW = "flow";
     public static final String COMMON_PROP_CREATE_EXP = "createExp";
     public static final String COMMON_PROP_PROPERTIES = "properties";
     public static final String COMMON_PROP_CREATE = "create";

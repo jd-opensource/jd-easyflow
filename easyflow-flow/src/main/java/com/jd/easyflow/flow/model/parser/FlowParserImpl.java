@@ -62,7 +62,7 @@ import com.jd.easyflow.flow.util.JsonUtil;
  */
 public class FlowParserImpl implements FlowParser {
 
-    private static final Logger logger = LoggerFactory.getLogger(FlowParser.class);
+    private static final Logger logger = LoggerFactory.getLogger(FlowParserImpl.class);
     
     private static final String FLOW_STRING_KEY = "_flow_string";
     
@@ -106,7 +106,7 @@ public class FlowParserImpl implements FlowParser {
             throw new FlowException("definition is empty");
         }
                
-        Object stringDefObj = stringDef == null ? null : JsonUtil.parseObject(stringDef, Object.class);;
+        Object stringDefObj = stringDef == null ? null : JsonUtil.parseObject(stringDef, Object.class);
         
         if (defObj == null) {
             defObj = stringDefObj;
@@ -211,7 +211,7 @@ public class FlowParserImpl implements FlowParser {
                             new PostParseParam(nodeConf.get(DefConstants.NODE_PROP_POST), flowList, parseEl, flow, node)));
                     // compensate action parse
                     if (node.getProperty(DefConstants.NODE_PROPERTIES_PROP_COMPENSATE_ACTION) != null) {
-                        NodeAction compensateAction = parseNodeAction(new ActionParseParam(nodeConf.get(DefConstants.NODE_PROPERTIES_PROP_COMPENSATE_ACTION),
+                        NodeAction compensateAction = parseNodeAction(new ActionParseParam(node.getProperty(DefConstants.NODE_PROPERTIES_PROP_COMPENSATE_ACTION),
                                 flowList, parseEl, flow, node));
                         node.setProperty(FlowConstants.PROP_RUNTIME_COMPENSATE_ACTION, compensateAction);
                     }
@@ -411,7 +411,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : nodeFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addNodeFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -446,7 +446,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : nodePreHandlerFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addNodePreHandlerFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -481,7 +481,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : flowPreHandlerFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addFlowPreHandlerFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -516,7 +516,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : flowPostHandlerFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addFlowPostHandlerFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -551,7 +551,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : nodeActionFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addNodeActionFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -586,7 +586,7 @@ public class FlowParserImpl implements FlowParser {
             for (Object filterObj : nodePostHandlerFilters) {
                 if (filterObj instanceof String) {
                     ExpFilter expFilter = new ExpFilter<>((String) filterObj);
-                    flow.getFilterManager().addFilter(expFilter);
+                    flow.getFilterManager().addNodePostHandlerFilter(expFilter);
                 } else {
                     Map<String, Object> filter = (Map<String, Object>) filterObj;
                     String type = (String) filter.get(DefConstants.COMMON_PROP_TYPE);
@@ -616,7 +616,7 @@ public class FlowParserImpl implements FlowParser {
      * @param parseEl
      */
     private void parseRunner(Map<String, Object> map, Flow flow, boolean parseEl) {
-        Object runnerObj = (Map<String, Object>) map.get(DefConstants.FLOW_PROP_RUNNER);
+        Object runnerObj = map.get(DefConstants.FLOW_PROP_RUNNER);
         if (runnerObj != null) {
             if (runnerObj instanceof String) {
                 ExpFlowRunner expFlowRunner = new ExpFlowRunner((String) runnerObj);
@@ -839,8 +839,10 @@ public class FlowParserImpl implements FlowParser {
         List<FlowParseEventListener> parseListeners = new ArrayList<>();
         for (Object listenerObj : parseListenerConfList) {
             if (listenerObj instanceof String) {
-                ExpFlowParseEventListener parseListener = new ExpFlowParseEventListener((String) listenerObj);
-                parseListeners.add(parseListener);
+                if (parseEl) {
+                    ExpFlowParseEventListener parseListener = new ExpFlowParseEventListener((String) listenerObj);
+                    parseListeners.add(parseListener);
+                }
             } else {
                 Map<String, Object> listener = (Map<String, Object>) listenerObj;
                 String type = (String) listener.get(DefConstants.COMMON_PROP_TYPE);
@@ -896,7 +898,7 @@ public class FlowParserImpl implements FlowParser {
     }
 
     private Map<String, Object> createElContext(Map<String, Object> currentDef, FlowNode node, Flow flow) {
-        Map<String, Object> context = new HashMap<>(3);
+        Map<String, Object> context = new HashMap<>(4);
         context.put("definition", currentDef);
         if (node != null) {
             context.put("node", node);

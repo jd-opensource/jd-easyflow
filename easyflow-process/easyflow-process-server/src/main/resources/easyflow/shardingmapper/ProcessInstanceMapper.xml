@@ -5,7 +5,6 @@
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="instance_no" jdbcType="VARCHAR" property="instanceNo" />
     <result column="instance_name" jdbcType="VARCHAR" property="instanceName" />
-    <result column="instance_no" jdbcType="VARCHAR" property="instanceNo" />
     <result column="process_type" jdbcType="VARCHAR" property="processType" />
     <result column="biz_no" jdbcType="VARCHAR" property="bizNo" />
     <result column="product_code" jdbcType="VARCHAR" property="productCode" />
@@ -295,7 +294,7 @@
         and key_field =#{fieldMap.keyField.value}
       </if>
       <if test="fieldMap.keyField2 != null">
-        and key_field2 like #{fieldMap.keyField2.value} || '%'
+        and key_field2 like concat(#{fieldMap.keyField2.value}, '%')
       </if>
       <if test="fieldMap.instanceNoStart != null">
         and instanceNo &gt;#{fieldMap.instanceNoStart.value}

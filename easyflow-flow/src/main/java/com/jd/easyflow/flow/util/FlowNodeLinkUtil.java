@@ -243,7 +243,6 @@ public class FlowNodeLinkUtil {
             // List type
         } else if (to instanceof List) {
             List<Object> toList = (List) to;
-            List<NodeContext> toResult = new ArrayList<>(toList.size());
             for (Object toObj : toList) {
                 List<String> nodes = parseTo(toObj, nodeId, flow);
                 result.addAll(nodes);
@@ -312,8 +311,8 @@ public class FlowNodeLinkUtil {
     }
 
     private static boolean computeReachable(Set<String> nodeSet, String sourceNodeId, String targetNodeId, Flow flow) {
-        boolean notContains = nodeSet.add(sourceNodeId);
-        if (!notContains) {
+        boolean firstVisit = nodeSet.add(sourceNodeId);
+        if (!firstVisit) {
             return false;
         }
         FlowNode sourceNode = flow.getNode(sourceNodeId);

@@ -14,8 +14,9 @@ public enum CommonErrorCode {
     E0000006("Not login"),
     E0000007("RPC invoke exception"),
     E0000008("Field validate unpass"),
-    E0000010("Enum validate exception"),
     E0000009("Cache service exception"),
+    E0000010("Enum validate exception"),
+    E0000011("Reserved"),
     E0000012("No auth"),
 
     E9999999("System exception");

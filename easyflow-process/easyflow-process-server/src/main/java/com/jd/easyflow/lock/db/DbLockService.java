@@ -77,7 +77,7 @@ public class DbLockService extends BaseLockService {
      * @return
      */
     @Override
-    protected boolean accquireLock(String key, String requestId, int lockSeconds) {
+    protected boolean acquireLock(String key, String requestId, int lockSeconds) {
         return transactionTemplate.execute(status -> {
             List<Map<String, Object>> lockRecordList = jdbcTemplate.queryForList(selectForUpdateSql, key);
             long currentTime = System.currentTimeMillis();

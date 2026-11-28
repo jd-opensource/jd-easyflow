@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import com.jd.easyflow.flow.engine.FlowContext;
 import com.jd.easyflow.flow.model.NodeContext;
 import com.jd.easyflow.flow.model.NodePreHandler;
-import com.jd.easyflow.flow.model.post.ExpNodePostHandler;
 
 /**
  * 
@@ -16,7 +15,7 @@ import com.jd.easyflow.flow.model.post.ExpNodePostHandler;
  */
 public class ExpNodePreHandler implements NodePreHandler {
 
-	private static final Logger logger = LoggerFactory.getLogger(ExpNodePostHandler.class);
+	private static final Logger logger = LoggerFactory.getLogger(ExpNodePreHandler.class);
 
 	private String exp;
 

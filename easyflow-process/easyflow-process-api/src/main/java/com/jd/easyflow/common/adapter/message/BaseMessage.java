@@ -9,5 +9,15 @@ import java.util.Map;
  */
 public class BaseMessage implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private Map<String, Object> ext;
+
+    public Map<String, Object> getExt() {
+        return ext;
+    }
+
+    public void setExt(Map<String, Object> ext) {
+        this.ext = ext;
+    }
 }

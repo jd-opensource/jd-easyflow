@@ -32,4 +32,22 @@ public class PostTest {
         logger.info("RESULT:" + JsonUtil.toJsonString(result));
         Assert.assertEquals("S2", result.getState().getId());
     }
+
+    /**
+     * Post expression returning PostHandleResult directly, or returning the state ID as string.
+     */
+    @Test
+    public void testPostResult() {
+        FsmManager manager = new FsmManager();
+        manager.setFsmPath("classpath:fsm/cases/post/fsm_post_result.json");
+        manager.init();
+        Fsm fsm = manager.getFsm("post_result");
+
+        FsmParam param = new FsmParam();
+        param.setCurrentStateId("A");
+        param.setEventId("E1");
+        FsmResult result = fsm.run(param);
+        logger.info("RESULT:" + JsonUtil.toJsonString(result));
+        Assert.assertEquals("B", result.getState().getId());
+    }
 }

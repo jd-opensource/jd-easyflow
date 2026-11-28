@@ -17,9 +17,9 @@ public interface Locker {
     
     public String lock(String lockBizType, String bizKey, int lockSecond, int waitSecond, boolean throwExceptionOnLock);
     
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills, boolean throwExceptionOnLock);
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis, boolean throwExceptionOnLock);
     
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills, String requestId, boolean throwExceptionOnLock);
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis, String requestId, boolean throwExceptionOnLock);
 
     public boolean unlock(String lockBizType, String bizKey, String requestId);
     
@@ -27,8 +27,8 @@ public interface Locker {
     
     public <T>T doInLock(String lockBizType, String bizKey, Supplier<T> repeatableAction);
     
-    public <T>T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction);
+    public <T>T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction);
     
-    public <T> T doInlockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills, Supplier<T> repeatableAction);
+    public <T> T doInLockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis, Supplier<T> repeatableAction);
     
 }

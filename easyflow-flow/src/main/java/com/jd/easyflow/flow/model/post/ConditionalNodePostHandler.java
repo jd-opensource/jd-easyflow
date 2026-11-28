@@ -115,7 +115,7 @@ public class ConditionalNodePostHandler extends AbstractNodePostHandler {
                 String createExp = (String) map.get(DefConstants.COMMON_PROP_CREATE_EXP);
                 if (DefConstants.COMMON_PROP_CREATE.equals(type) || createExp != null) {
                     if (initContext.isParseEl()) {
-                        Map<String, Object> context = new HashMap<>(3);
+                        Map<String, Object> context = new HashMap<>(4);
                         context.put("definition", map);
                         context.put("node", (FlowNode) parent);
                         context.put("flow", initContext.getFlow());

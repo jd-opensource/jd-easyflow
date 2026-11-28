@@ -14,13 +14,13 @@ public interface LockService {
     
     public String lock(String lockBizType, String bizKey, int lockSecond, int waitSecond, boolean throwExceptionOnLock);
     
-    public String lock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMills, String requestId,
+    public String lock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMillis, String requestId,
             boolean throwExceptionOnLock);
  
-    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMills,
+    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMillis,
             boolean throwExceptionOnLock);
     
-    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMills, String requestId,
+    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMillis, String requestId,
                        boolean throwExceptionOnLock);
     
     public boolean unlock(String lockBizType, String bizKey, String requestId);
@@ -29,9 +29,9 @@ public interface LockService {
     
     public <T>T doInLock(String lockBizType, String bizKey, Supplier<T> repeatableAction);
     
-    public <T>T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction);
+    public <T>T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction);
       
-    public <T> T doInLockWithKey(String lockKey, int lockSeconds, Duration waitDuration, int sleepMills,
+    public <T> T doInLockWithKey(String lockKey, int lockSeconds, Duration waitDuration, int sleepMillis,
             String requestId, boolean throwExceptionOnLock, Supplier<T> repeatableAction);
     
 }

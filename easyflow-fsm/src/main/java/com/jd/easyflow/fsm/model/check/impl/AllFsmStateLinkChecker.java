@@ -42,7 +42,7 @@ public class AllFsmStateLinkChecker  implements SmartLifecycle {
     private Set<String> fsmWhitelist;
     
 
-    private  int phase = Integer.MIN_VALUE + 1;
+    private int phase = Integer.MIN_VALUE + 1;
     
     private boolean autoStartup = true;
 
@@ -104,6 +104,7 @@ public class AllFsmStateLinkChecker  implements SmartLifecycle {
         config.setCheckStateIsolated(checkStateIsolatedPolicy != CHECK_POLICY_OFF);
         config.setCheckNextStatesNotExists(checkNextStatesNotExistsPolicy != CHECK_POLICY_OFF);
         config.setCheckNonStartStateNoPrevious(checkNonStartStateNoPreviousPolicy != CHECK_POLICY_OFF);
+        config.setCheckNonEndStateNoNext(checkNonEndStateNoNextPolicy != CHECK_POLICY_OFF);
         param.setConfig(config);
         for (Fsm fsm : allFsmList) {
             if (fsmWhitelist != null && fsmWhitelist.contains(fsm.getId())) {

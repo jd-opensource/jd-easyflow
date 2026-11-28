@@ -201,25 +201,38 @@ public class InclusiveCheckPreHandler implements NodePreHandler, NodePreProperty
                 Map<String, WaitingNodeInfo> map = flowContext.get(InclusiveCheckHelper.CTX_WAITING_NODE_MAP);
                 if (map != null && !map.isEmpty()) {
                     List<NodeContext> additionalNextNodes = null;
+                    List<String> activatedNodeIds = null;
                     for (WaitingNodeInfo info : map.values()) {
                         if (info.waitNodeId.equals(nodeContext.getNodeId())) {
                             continue;
                         }
                         InclusiveCheckHelper.judgeOneWaitingNode(info, flowContext);
-                        if (info.unknownPreNodes.isEmpty()) {
-                            if (flowContext.isLogOn() && logger.isInfoEnabled()) {
-                                logger.info("Node:" + info.waitNodeId + " is activated in filter");
-                            }
-                            if (additionalNextNodes == null) {
-                                additionalNextNodes = new ArrayList<NodeContext>();
-                                if (nodeContext.getNextNodes() != null) {
-                                    for (NodeContext nc : nodeContext.getNextNodes()) {
-                                        additionalNextNodes.add(nc);
-                                    }
+                        if (!info.unknownPreNodes.isEmpty()) {
+                            continue;
+                        }
+                        if (isNextNode(nodeContext, info.waitNodeId)) {
+                            continue;
+                        }
+                        if (flowContext.isLogOn() && logger.isInfoEnabled()) {
+                            logger.info("Node:" + info.waitNodeId + " is activated in filter");
+                        }
+                        if (additionalNextNodes == null) {
+                            additionalNextNodes = new ArrayList<NodeContext>();
+                            if (nodeContext.getNextNodes() != null) {
+                                for (NodeContext nc : nodeContext.getNextNodes()) {
+                                    additionalNextNodes.add(nc);
                                 }
                             }
-                            NodeContext additionNode = new NodeContext(info.waitNodeId);
-                            additionalNextNodes.add(additionNode);
+                        }
+                        additionalNextNodes.add(createActivatedNode(info));
+                        if (activatedNodeIds == null) {
+                            activatedNodeIds = new ArrayList<String>();
+                        }
+                        activatedNodeIds.add(info.waitNodeId);
+                    }
+                    if (activatedNodeIds != null) {
+                        for (String activatedNodeId : activatedNodeIds) {
+                            map.remove(activatedNodeId);
                         }
                     }
                     if (additionalNextNodes != null) {
@@ -228,6 +241,27 @@ public class InclusiveCheckPreHandler implements NodePreHandler, NodePreProperty
                 }
             }
             return nodeContext;
+        }
+
+        private static boolean isNextNode(NodeContext nodeContext, String nodeId) {
+            NodeContext[] nextNodes = nodeContext.getNextNodes();
+            if (nextNodes == null) {
+                return false;
+            }
+            for (NodeContext next : nextNodes) {
+                if (nodeId.equals(next.getNodeId())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static NodeContext createActivatedNode(WaitingNodeInfo info) {
+            NodeContext waitNode = new NodeContext(info.waitNodeId);
+            waitNode.put(FlowConstants.NODECTX_PRE_RESULT, Boolean.TRUE);
+            waitNode.put(FlowConstants.NODECTX_PREVIOUS_NODES, info.previousNodes);
+            NodePreHandlerHelper.setNextNodesOfPreviousNode(info.previousNodes, waitNode);
+            return waitNode;
         }
     }
     

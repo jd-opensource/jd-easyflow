@@ -28,7 +28,7 @@ public class CompensateNodeFilter extends BaseNodeFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(CompensateNodeFilter.class);
     
-    private static final String CTX_COMENSATED_END_NODES_LOCK_KEY = "_compensated_end_nodes_lock";
+    private static final String CTX_COMPENSATED_END_NODES_LOCK_KEY = "_compensated_end_nodes_lock";
     private static final String NODE_CTX_COMENSATING_LOCK_KEY = "_compensating_lock";
 
         
@@ -55,7 +55,7 @@ public class CompensateNodeFilter extends BaseNodeFilter {
                 compensatedNextNodes.add(CompensateHelper.createCompensateNode(newNodeContext));
                 
                 if (!Boolean.TRUE.equals(context.get(CompensateHelper.FLOW_CONTEXT_COMPENSATE_END_NODES_FLAG))) {
-                    Object lockObj = LockUtil.getFlowContextLock(CTX_COMENSATED_END_NODES_LOCK_KEY, context);
+                    Object lockObj = LockUtil.getFlowContextLock(CTX_COMPENSATED_END_NODES_LOCK_KEY, context);
                     synchronized (lockObj) {
                         // add end nodes.
                         if (!Boolean.TRUE.equals(context.get(CompensateHelper.FLOW_CONTEXT_COMPENSATE_END_NODES_FLAG))) {
@@ -66,10 +66,10 @@ public class CompensateNodeFilter extends BaseNodeFilter {
                             }
                             context.put(CompensateHelper.FLOW_CONTEXT_COMPENSATE_END_NODES_FLAG, true);
                         }
-                        NodeContextAccessor.setNextNodes(newNodeContext,
-                                compensatedNextNodes.toArray(new NodeContext[compensatedNextNodes.size()]));
                     }
                 }
+                NodeContextAccessor.setNextNodes(newNodeContext,
+                        compensatedNextNodes.toArray(new NodeContext[compensatedNextNodes.size()]));
             }
             newNodeContext.put(CompensateNodeFilter.class.getName(), true);
             return newNodeContext; 

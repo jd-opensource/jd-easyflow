@@ -97,7 +97,8 @@ public class ElRootMap implements Map<String, Object> {
                 value = param;
                 break;
             case KEY_BIZ_PARAM:
-                return bizParam;
+                value = bizParam;
+                break;
             case KEY_PARAM_DATA:
                 value = paramData;
                 break;

@@ -229,7 +229,7 @@ public class FsmBuilder {
     }
     
     public FsmBuilder logFlag(Boolean logFlag) {
-        fsm.setLogFlag(logFlag);;
+        fsm.setLogFlag(logFlag);
         return this;
     }
     

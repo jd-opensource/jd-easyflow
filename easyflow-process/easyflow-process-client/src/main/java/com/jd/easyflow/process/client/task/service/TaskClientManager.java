@@ -58,7 +58,9 @@ public class TaskClientManager {
                     .queryTask(exportRequestBuilder.build(query, context));
             List<ProcessTaskDTO> taskList = ExportResponseUtil.unwrap(response);
             for (ProcessTaskDTO task : taskList) {
-                cache.put(task.getTaskNo(), task, false);
+                if (cache.get(ProcessTaskDTO.class, task.getTaskNo()) == null) {
+                    cache.put(task.getTaskNo(), task, false);
+                }
             }
             return taskList;
         });

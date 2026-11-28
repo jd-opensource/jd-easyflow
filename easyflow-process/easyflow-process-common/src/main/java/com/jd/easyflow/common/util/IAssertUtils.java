@@ -30,7 +30,7 @@ public interface IAssertUtils {
     }
 
     default void isFalse(boolean expression) {
-        isFalse(expression, "this expression must be true");
+        isFalse(expression, "this expression must be false");
     }
 
     default void isNull(Object object, String message, Object... params) {

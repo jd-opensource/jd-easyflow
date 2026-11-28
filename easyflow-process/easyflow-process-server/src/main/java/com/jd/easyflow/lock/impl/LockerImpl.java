@@ -37,15 +37,15 @@ public class LockerImpl implements Locker {
     
     
     @Override
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills,
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis,
             boolean throwExceptionOnLock) {
-        return lockService.lockWithKey(lockKey, lockSecond, waitDuration, sleepMills , throwExceptionOnLock);
+        return lockService.lockWithKey(lockKey, lockSecond, waitDuration, sleepMillis , throwExceptionOnLock);
     }
     
     @Override
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills, String requestId,
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis, String requestId,
             boolean throwExceptionOnLock) {
-        return lockService.lockWithKey(lockKey, lockSecond, waitDuration, sleepMills, requestId, throwExceptionOnLock);
+        return lockService.lockWithKey(lockKey, lockSecond, waitDuration, sleepMillis, requestId, throwExceptionOnLock);
     }
 
     @Override
@@ -64,15 +64,15 @@ public class LockerImpl implements Locker {
     }
 
     @Override
-    public <T> T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond,
+    public <T> T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond,
             Supplier<T> repeatableAction) {
-        return lockService.doInlock(lockBizType, bizKey, lockSecond, waitSecond, repeatableAction);
+        return lockService.doInLock(lockBizType, bizKey, lockSecond, waitSecond, repeatableAction);
     }
     
     @Override
-    public <T> T doInlockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills,
+    public <T> T doInLockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis,
             Supplier<T> repeatableAction) {
-        return lockService.doInLockWithKey(lockKey, lockSecond, waitDuration, sleepMills,
+        return lockService.doInLockWithKey(lockKey, lockSecond, waitDuration, sleepMillis,
                 UUID.randomUUID().toString() + "|" + System.currentTimeMillis(), true, repeatableAction);
     }
 

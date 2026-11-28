@@ -111,7 +111,7 @@ public class ProcessToolDomainService {
                 List<ProcessNodeInstanceEntity> processNodeInstances = processRepository.findOpenNodeInstances(processInstanceNo);
                 Set<String> currentNodeIds = new HashSet<>();
                 for (ProcessNodeInstanceEntity node : processNodeInstances) {
-                    currentNodeIds.add(node.getNodeInstanceNo());
+                    currentNodeIds.add(node.getNodeId());
                 }
                 ProcessInstanceEntity currentProcessInstance = processRepository.getByProcessInstanceNo(processInstanceNo);
                 currentProcessInstance.setStatus(ProcessInstanceConstants.STATUS_ACTIVE);

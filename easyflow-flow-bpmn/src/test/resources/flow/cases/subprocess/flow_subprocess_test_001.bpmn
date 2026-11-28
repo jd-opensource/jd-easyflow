@@ -31,7 +31,7 @@
     <bpmn:sequenceFlow id="Flow_1g0nlgh" sourceRef="Activity_12td433" targetRef="Event_0jx00oa" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
-    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="subflow_test_001">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="subprocess_test_001">
       <bpmndi:BPMNEdge id="Flow_0zkxi10_di" bpmnElement="Flow_0zkxi10" waypoints="">
         <di:waypoint x="209" y="120" />
         <di:waypoint x="300" y="120" />

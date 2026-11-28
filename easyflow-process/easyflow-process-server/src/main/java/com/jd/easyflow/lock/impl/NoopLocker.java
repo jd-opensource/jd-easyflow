@@ -33,13 +33,13 @@ public class NoopLocker implements Locker {
     }
 
     @Override
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills,
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis,
             boolean throwExceptionOnLock) {
         return null;
     }
 
     @Override
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills, String requestId,
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis, String requestId,
             boolean throwExceptionOnLock) {
         return null;
     }
@@ -60,13 +60,13 @@ public class NoopLocker implements Locker {
     }
 
     @Override
-    public <T> T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond,
+    public <T> T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond,
             Supplier<T> repeatableAction) {
         return repeatableAction.get();
     }
 
     @Override
-    public <T> T doInlockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills,
+    public <T> T doInLockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis,
             Supplier<T> repeatableAction) {
         return repeatableAction.get();
     }

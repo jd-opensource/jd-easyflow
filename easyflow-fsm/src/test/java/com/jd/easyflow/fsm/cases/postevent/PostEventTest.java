@@ -13,7 +13,7 @@ import com.jd.easyflow.fsm.util.JsonUtil;
 
 public class PostEventTest {
 
-    public static final Logger logger = LoggerFactory.getLogger(FsmMockBizTest.class);
+    public static final Logger logger = LoggerFactory.getLogger(PostEventTest.class);
 
     /**
      * 

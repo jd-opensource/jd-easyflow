@@ -126,7 +126,7 @@
     select
     <include refid="Base_Column_List" />
     from process_unit_instance${@com.jd.easyflow.sharding.ShardingHolder@getTableSuffix()}
-    where biz_no like #{bizNoPrefix} || '%' and deleted=0
+    where biz_no like concat(#{bizNoPrefix}, '%') and deleted=0
     <if test="unitCode != null">
       and process_unit_code = #{unitCode}
     </if>

@@ -295,7 +295,7 @@ public class ShardingServiceImpl implements ShardingService  {
         if (! shardingEnabled) {
             return resultCollector.apply(Arrays.asList(function.apply(null)));
         }
-        Collection<ShardInfo> shardingList = shardingConfigManager.getShardList();
+        Collection<ShardInfo> shardingList = filterMasterShard(shardingConfigManager.getShardList());
         return loopExecuteInShardList(shardingList, shardInfo -> {
             CurrentShardInfo currentShardInfo = buildCurrentShardInfo(shardInfo, false);
             SR shardingResult = function.apply(currentShardInfo);
@@ -351,7 +351,7 @@ public class ShardingServiceImpl implements ShardingService  {
         if (! shardingEnabled) {
             return resultCollector.apply(Arrays.asList(shardFunction.apply(null)));
         }
-            List<ShardInfo> shardList = shardingConfigManager.getShardList();
+            Collection<ShardInfo> shardList = filterMasterShard(shardingConfigManager.getShardList());
             return parallelExecuteInShardList(shardList, usingSlaveDb, shardFunction, resultCollector);
     }
     
@@ -588,8 +588,7 @@ public class ShardingServiceImpl implements ShardingService  {
         if (shardList == null || shardList.size() == 0) {
             return null;
         }
-        int hash = Math.abs(bizNo.hashCode());
-        int shardIndex = hash % shardList.size();
+        int shardIndex = (int) (Math.abs((long) bizNo.hashCode()) % shardList.size());
         String shard = shardList.get(shardIndex);
         return shard;
     }

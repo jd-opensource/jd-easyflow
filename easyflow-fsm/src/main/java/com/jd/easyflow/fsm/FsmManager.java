@@ -37,7 +37,7 @@ public class FsmManager extends CoreFsmManager implements SmartLifecycle, Applic
     }
     
     public FsmManager(String fsmPath) {
-        this.fsmPath =fsmPath;
+        this.fsmPath = fsmPath;
     }
 
     public void init() {

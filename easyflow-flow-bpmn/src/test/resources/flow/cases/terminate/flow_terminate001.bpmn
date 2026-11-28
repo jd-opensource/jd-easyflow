@@ -11,7 +11,7 @@
     </bpmn:endEvent>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
-    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="terminate_001">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="flow_bpmn_terminate001">
       <bpmndi:BPMNEdge id="Flow_0w91l7g_di" bpmnElement="Flow_0w91l7g" waypoints="">
         <di:waypoint x="209" y="120" />
         <di:waypoint x="262" y="120" />

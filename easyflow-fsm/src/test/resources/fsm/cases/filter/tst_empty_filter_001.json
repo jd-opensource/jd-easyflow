@@ -1,5 +1,5 @@
 {
-    "id": "tst_prehandler_filter_001",
+    "id": "tst_empty_filter_001",
     "states": [
         {"id": "A","name": "A", "start":true},
         {"id": "B","name": "B"},

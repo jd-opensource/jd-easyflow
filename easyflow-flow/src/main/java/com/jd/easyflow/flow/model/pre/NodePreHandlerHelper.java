@@ -1,7 +1,6 @@
 package com.jd.easyflow.flow.model.pre;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import com.jd.easyflow.flow.model.NodeContext;
@@ -14,19 +13,28 @@ public class NodePreHandlerHelper {
 
 
     public static void setNextNodesOfPreviousNode(List<NodeContext> previousNodes, NodeContext nodeContext) {
+        if (previousNodes == null || nodeContext == null) {
+            return;
+        }
         for (NodeContext previous : previousNodes) {
-            if (previous.getNextNodes().length == 1) {
-                if (! previous.getNextNodes()[0].equals(nodeContext)) {
-                    previous.getNextNodes()[0].put(FlowConstants.NODECTX_PREVIOUS_NODES, new ArrayList<>(0));
+            NodeContext[] previousNextNodes = previous.getNextNodes();
+            if (previousNextNodes == null || previousNextNodes.length == 0) {
+                // Previous node has no next node recorded, nothing to replace.
+                continue;
+            }
+            if (previousNextNodes.length == 1) {
+                if (! previousNextNodes[0].equals(nodeContext)) {
+                    previousNextNodes[0].put(FlowConstants.NODECTX_PREVIOUS_NODES, new ArrayList<>(0));
                 }
-                previous.put(FlowConstants.NODECTX_NEXT_NODES, Arrays.asList(nodeContext));
+                // Always keep a mutable list here, so that later appends never fail.
+                previous.put(FlowConstants.NODECTX_NEXT_NODES, newNodeContextList(nodeContext));
 
             } else {
                 synchronized (previous) {
-                    List<NodeContext> nextNodes = previous.get(FlowConstants.NODECTX_PREVIOUS_NODES);
+                    List<NodeContext> nextNodes = previous.get(FlowConstants.NODECTX_NEXT_NODES);
                     if (nextNodes == null) {
-                        nextNodes = new ArrayList<NodeContext>(previous.getNextNodes().length);
-                        for (NodeContext ctx : previous.getNextNodes()) {
+                        nextNodes = new ArrayList<NodeContext>(previousNextNodes.length);
+                        for (NodeContext ctx : previousNextNodes) {
                             nextNodes.add(ctx);
                         }
                         previous.put(FlowConstants.NODECTX_NEXT_NODES, nextNodes);
@@ -41,6 +49,17 @@ public class NodePreHandlerHelper {
                 }
             }
         }
+    }
+
+    /**
+     * Build a mutable single element list, so that the value of
+     * {@link FlowConstants#NODECTX_NEXT_NODES} always has the same type
+     * (a mutable ArrayList) no matter which branch writes it.
+     */
+    private static List<NodeContext> newNodeContextList(NodeContext nodeContext) {
+        List<NodeContext> nextNodes = new ArrayList<NodeContext>(1);
+        nextNodes.add(nodeContext);
+        return nextNodes;
     }
 
 }

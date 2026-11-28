@@ -364,7 +364,7 @@ public class ProcessRuntimeService {
             if (StdProcessConstants.FLUSH_AFTER_NODE.equals(dataFlushPolicy)
                     || StdProcessConstants.FLUSH_BEFORE_AND_AFTER_NODE.equals(dataFlushPolicy)) {
                 syncVariable(context);
-                manager.flushProcess(StdProcessConstants.FLUSH_POINT_AFTER_PROCESS, context, nodeContext);
+                manager.flushProcess(StdProcessConstants.FLUSH_POINT_AFTER_NODE, context, nodeContext);
             }
             
             ProcessInclusiveCheckHelper.nodeEndExec(nodeContext, context, manager);
@@ -378,7 +378,7 @@ public class ProcessRuntimeService {
         context.getEventTriggerFunction().apply(
                 new Object[] { StdProcessConstants.EVENT_PROCESS_INSTANCE_EXEC_END, processInstance });
         syncVariable(context);
-        manager.flushProcess(StdProcessConstants.FLUSH_POINT_AFTER_NODE, context, null);
+        manager.flushProcess(StdProcessConstants.FLUSH_POINT_AFTER_PROCESS, context, null);
     }
 
     private void syncVariable(StdProcessContext context) {
@@ -430,7 +430,7 @@ public class ProcessRuntimeService {
         }
         ProcessInstanceDTO processInstance = manager.createProcessInstance(instance, context);
         context.getEventTriggerFunction()
-        .apply(new Object[] { StdProcessConstants.EVENT_PROCESS_INSTANCE_START, instance });
+        .apply(new Object[] { StdProcessConstants.EVENT_PROCESS_INSTANCE_START, processInstance });
         log.info("Create process instance:" + JSON.toJSONString(processInstance));
         return processInstance;
     }

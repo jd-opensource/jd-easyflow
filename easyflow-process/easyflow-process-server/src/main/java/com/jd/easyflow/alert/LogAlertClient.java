@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
  */
 public class LogAlertClient implements AlertClient {
 
-    private static final Logger logger = LoggerFactory.getLogger(AlertUtil.class);
+    private static final Logger logger = LoggerFactory.getLogger(LogAlertClient.class);
 
     @Override
     public void alert(AlertParam alertParam) {
@@ -34,7 +34,7 @@ public class LogAlertClient implements AlertClient {
                 builder.append(" AlertData:").append(alertParam.getData());
             }
             if (alertParam.getProductCode() != null) {
-                builder.append(" AlertProductCode").append(alertParam.getProductCode());
+                builder.append(" AlertProductCode:").append(alertParam.getProductCode());
             }
         }
         logger.error(builder.toString());

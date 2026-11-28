@@ -171,6 +171,9 @@ public class Fsm implements FsmLifeCycle {
                     return wrapResult(context);
                 }
             }
+            State lastCycleState = null;
+            Event lastCycleEvent = null;
+            TransitionContext lastTransitionContext = null;
             while (true) {
                 if (context.isInterrupted()) {
                     if (context.isLogOn() && logger.isInfoEnabled()) {
@@ -194,6 +197,14 @@ public class Fsm implements FsmLifeCycle {
                     }
                     break;
                 }
+                if (isSameStateAndEvent(currentState, currentEvent, lastCycleState, lastCycleEvent)
+                        && !isTransitionPosted(lastTransitionContext)) {
+                    if (context.isLogOn() && logger.isInfoEnabled()) {
+                        logger.info("State and event not changed after last transition, EXIT. currentState:"
+                                + currentState.getId() + ", currentEvent:" + currentEvent.getId());
+                    }
+                    break;
+                }
                 String transitionKey = createTransitionKey(currentState, currentEvent);
                 Transition transition = transitionMap.get(transitionKey);
                 if (transition == null) {
@@ -203,6 +214,8 @@ public class Fsm implements FsmLifeCycle {
                     }
                     break;
                 }
+                lastCycleState = currentState;
+                lastCycleEvent = currentEvent;
                 beforeTransition(context);
                 TransitionContext transitionContext = new TransitionContext();
                 transitionContext.setTransition(transition);
@@ -215,6 +228,7 @@ public class Fsm implements FsmLifeCycle {
                     transitionContext.setThrowable(t);
                     throw t;
                 }
+                lastTransitionContext = transitionContext;
                 afterTransition(context);
 
             }
@@ -480,6 +494,21 @@ public class Fsm implements FsmLifeCycle {
 
     private String createTransitionKey(State from, Event event) {
         return "state_" + from.getId() + "_event_" + event.getId();
+    }
+
+    private boolean isTransitionPosted(TransitionContext transitionContext) {
+        return transitionContext != null
+                && (transitionContext.getPostStateId() != null || transitionContext.getPostEventId() != null);
+    }
+
+    private boolean isSameStateAndEvent(State currentState, Event currentEvent, State lastState, Event lastEvent) {
+        if (currentState == lastState && currentEvent == lastEvent) {
+            return true;
+        }
+        if (currentState == null || lastState == null || currentEvent == null || lastEvent == null) {
+            return false;
+        }
+        return currentState.getId().equals(lastState.getId()) && currentEvent.getId().equals(lastEvent.getId());
     }
 
     private String createTransitionKey(String fromId, String eventId) {

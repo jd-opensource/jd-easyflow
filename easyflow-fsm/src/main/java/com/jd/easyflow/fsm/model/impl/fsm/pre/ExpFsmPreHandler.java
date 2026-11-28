@@ -5,11 +5,10 @@ import org.slf4j.LoggerFactory;
 
 import com.jd.easyflow.fsm.FsmContext;
 import com.jd.easyflow.fsm.model.FsmPreHandler;
-import com.jd.easyflow.fsm.model.impl.fsm.post.ExpFsmPostHandler;
 
 public class ExpFsmPreHandler implements FsmPreHandler {
 
-    private static final Logger logger = LoggerFactory.getLogger(ExpFsmPostHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(ExpFsmPreHandler.class);
 
     private String exp;
 

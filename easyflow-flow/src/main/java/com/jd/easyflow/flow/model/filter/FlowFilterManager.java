@@ -166,6 +166,8 @@ public class FlowFilterManager {
     public void addFilter(Filter<FlowContext, FlowResult> filter) {
         if (this.filters == null) {
             this.filters = new ArrayList<Filter<FlowContext, FlowResult>>();
+        }
+        if (this.innerFilters == null || this.outerFilters == null) {
             this.innerFilters = new ArrayList<Filter<FlowContext,FlowResult>>();
             this.outerFilters = new ArrayList<Filter<FlowContext,FlowResult>>();
         }
@@ -213,7 +215,7 @@ public class FlowFilterManager {
     }
     
     private void refreshNodeFilters() {
-        if (nodeFilters.size() == 0) {
+        if (nodeFilters == null || nodeFilters.size() == 0) {
             this.innerNodeFilters = this.outerNodeFilters = null;
         } else {
             this.innerNodeFilters = new ArrayList<Filter<Triple<FlowNode, NodeContext, FlowContext>, NodeContext>>();
@@ -227,8 +229,10 @@ public class FlowFilterManager {
     public void addNodeFilter(Filter<Triple<FlowNode, NodeContext, FlowContext>, NodeContext> filter) {
         if (this.nodeFilters == null) {
             this.nodeFilters = new ArrayList<Filter<Triple<FlowNode, NodeContext, FlowContext>, NodeContext>>();
+        }
+        if (this.innerNodeFilters == null || this.outerNodeFilters == null) {
             this.innerNodeFilters = new ArrayList<Filter<Triple<FlowNode,NodeContext,FlowContext>,NodeContext>>();
-            this.outerNodeFilters = new ArrayList<Filter<Triple<FlowNode,NodeContext,FlowContext>,NodeContext>>();            
+            this.outerNodeFilters = new ArrayList<Filter<Triple<FlowNode,NodeContext,FlowContext>,NodeContext>>();
         }
         this.nodeFilters.add(filter);
         addFilter(filter, this.innerNodeFilters, this.outerNodeFilters);
@@ -288,6 +292,8 @@ public class FlowFilterManager {
     public void addNodeActionFilter(Filter<Pair<NodeContext, FlowContext>, Object> filter) {
         if (this.nodeActionFilters == null) {
             this.nodeActionFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, Object>>();
+        }
+        if (this.innerNodeActionFilters == null || this.outerNodeActionFilters == null) {
             this.innerNodeActionFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, Object>>();
             this.outerNodeActionFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, Object>>();
         }
@@ -350,6 +356,8 @@ public class FlowFilterManager {
     public void addNodePreHandlerFilter(Filter<Pair<NodeContext, FlowContext>, Boolean> filter) {
         if (this.nodePreHandlerFilters == null) {
             this.nodePreHandlerFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, Boolean>>();
+        }
+        if (this.innerNodePreHandlerFilters == null || this.outerNodePreHandlerFilters == null) {
             this.innerNodePreHandlerFilters = new ArrayList<Filter<Pair<NodeContext,FlowContext>,Boolean>>();
             this.outerNodePreHandlerFilters = new ArrayList<Filter<Pair<NodeContext,FlowContext>,Boolean>>();
         }
@@ -412,6 +420,8 @@ public class FlowFilterManager {
     public void addNodePostHandlerFilter(Filter<Pair<NodeContext, FlowContext>, NodeContext[]> filter) {
         if (this.nodePostHandlerFilters == null) {
             this.nodePostHandlerFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, NodeContext[]>>();
+        }
+        if (this.innerNodePostHandlerFilters == null || this.outerNodePostHandlerFilters == null) {
             this.innerNodePostHandlerFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, NodeContext[]>>();
             this.outerNodePostHandlerFilters = new ArrayList<Filter<Pair<NodeContext, FlowContext>, NodeContext[]>>();
         }
@@ -473,6 +483,8 @@ public class FlowFilterManager {
     public void addFlowPreHandlerFilter(Filter<FlowContext, Boolean> filter) {
         if (this.flowPreHandlerFilters == null) {
             this.flowPreHandlerFilters = new ArrayList<Filter<FlowContext, Boolean>>();
+        }
+        if (this.innerFlowPreHandlerFilters == null || this.outerFlowPreHandlerFilters == null) {
             this.innerFlowPreHandlerFilters = new ArrayList<Filter<FlowContext,Boolean>>();
             this.outerFlowPreHandlerFilters = new ArrayList<Filter<FlowContext,Boolean>>();
         }
@@ -534,6 +546,8 @@ public class FlowFilterManager {
     public void addFlowPostHandlerFilter(Filter<FlowContext, Void> filter) {
         if (this.flowPostHandlerFilters == null) {
             this.flowPostHandlerFilters = new ArrayList<Filter<FlowContext, Void>>();
+        }
+        if (this.innerFlowPostHandlerFilters == null || this.outerFlowPostHandlerFilters == null) {
             this.innerFlowPostHandlerFilters = new ArrayList<Filter<FlowContext,Void>>();
             this.outerFlowPostHandlerFilters = new ArrayList<Filter<FlowContext,Void>>();
         }

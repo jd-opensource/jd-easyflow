@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * JSON pretty handler to formating json definition.
+ * JSON pretty handler to formatting json definition.
  * 
  * @author liyuliang5
  *
@@ -224,7 +224,7 @@ public class JsonPrettyHelper {
     }
 
     /**
-     * intent chars.
+     * indent chars.
      * 
      * @param s
      * @param indent
@@ -240,7 +240,7 @@ public class JsonPrettyHelper {
     }
 
     /**
-     * intent chars.
+     * indent chars.
      * 
      * @param s
      * @param indent

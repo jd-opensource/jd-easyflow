@@ -232,7 +232,7 @@ public class ProcessUnitService {
                 return null;
             });
         } else {
-            lockManager.doInlock(unitCode, bizNo, ProcessUnitConstants.SCENE_UPDATE, () -> {
+            lockManager.doInLock(unitCode, bizNo, ProcessUnitConstants.SCENE_UPDATE, () -> {
                         puTransactionTemplate.doInTransaction(unit, finalBizNo, null, null, () -> {
                             doUpdateOperation(req, unit, finalUnitCode, finalBizNo);
                             return null;
@@ -327,7 +327,7 @@ public class ProcessUnitService {
     }
 
     private void createIfNotExists(ExecContext context) {
-        lockManager.doInlock(context.getUnitCode(), context.getBizNo(), ProcessUnitConstants.SCENE_CREATE, () -> {
+        lockManager.doInLock(context.getUnitCode(), context.getBizNo(), ProcessUnitConstants.SCENE_CREATE, () -> {
                     puTransactionTemplate.doInTransaction(context.getProcessUnit(), context.getBizNo(), ProcessUnitConstants.SCENE_CREATE, null, () -> {
                         createIfNotExistsOperation(context);
                         return null;
@@ -894,7 +894,7 @@ public class ProcessUnitService {
                 entity = processUnitRepository.getProcessUnitByCode(instance.getProcessUnitCode());
             }
             ProcessUnitEntity finalEntity = entity;            
-            lockManager.doInlock(instance.getProcessUnitCode(), instance.getBizNo(), null, () -> {
+            lockManager.doInLock(instance.getProcessUnitCode(), instance.getBizNo(), null, () -> {
                         puTransactionTemplate.doInTransaction(finalEntity, instance.getBizNo(), null, null, () -> {
                             ProcessUnitInstanceEntity unitInstance = processUnitRepository.getInstance(instance.getInstanceNo(),
                                     instance.getProcessUnitCode(), instance.getBizNo());

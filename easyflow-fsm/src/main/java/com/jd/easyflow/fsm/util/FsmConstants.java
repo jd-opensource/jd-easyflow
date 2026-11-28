@@ -14,7 +14,7 @@ public class FsmConstants {
     
     public static final String NS_EASYFLOW = "easyflow";
     
-    public static final String EASYFLOW_NS_PREFIX = NS_EASYFLOW + NS_EASYFLOW;
+    public static final String EASYFLOW_NS_PREFIX = NS_EASYFLOW + NS_SEP;
 
     public static final Event COMMON_ENTER_EVENT = new EventImpl("_state_enter", "State Enter Event");
     public static final Event COMMON_CHECK_EVENT = new EventImpl("_state_check", "State Check Event");

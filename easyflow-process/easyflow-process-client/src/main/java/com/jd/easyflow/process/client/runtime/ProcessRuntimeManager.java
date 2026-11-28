@@ -577,8 +577,10 @@ public class ProcessRuntimeManager {
             }
             List<ProcessNodeInstanceDTO> result = new ArrayList<ProcessNodeInstanceDTO>();
             for (ProcessNodeInstanceDTO nodeInstance : context.getCache().objects(ProcessNodeInstanceDTO.class)) {
+                if (Objects.equals(instanceNo, nodeInstance.getProcessInstanceNo())) {
                     result.add(nodeInstance);
                 }
+            }
             if (log.isDebugEnabled()) {
                 log.debug("All nodes are" + result);
             }

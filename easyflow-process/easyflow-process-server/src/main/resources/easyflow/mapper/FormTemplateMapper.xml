@@ -4,7 +4,7 @@
   <resultMap id="BaseResultMap" type="com.jd.easyflow.form.infrastructure.persistence.po.FormTemplate">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="template_code" jdbcType="VARCHAR" property="templateCode" />
-    <result column="template_name" jdbcType="INTEGER" property="templateName" />
+    <result column="template_name" jdbcType="VARCHAR" property="templateName" />
     <result column="biz_type" jdbcType="VARCHAR" property="bizType" />
     <result column="config" jdbcType="OTHER" property="config" />
     <result column="status" jdbcType="VARCHAR" property="status" />
@@ -13,11 +13,11 @@
     <result column="deleted" jdbcType="TINYINT" property="deleted" />
   </resultMap>
   <sql id="Base_Column_List">
-    id, template_code, template_name, biz_type, config, status, created_date, modified_date, 
+    id, template_code, template_name, biz_type, config, status, created_date, modified_date,
     deleted
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
-    select 
+    select
     <include refid="Base_Column_List" />
     from form_template
     where id = #{id,jdbcType=BIGINT} and deleted=0
@@ -27,9 +27,9 @@
     where id = #{id,jdbcType=BIGINT} and deleted=0
   </delete>
   <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.jd.easyflow.form.infrastructure.persistence.po.FormTemplate" useGeneratedKeys="true">
-    insert into form_template (template_code, template_name, biz_type, 
+    insert into form_template (template_code, template_name, biz_type,
       config, status)
-    values (#{templateCode,jdbcType=VARCHAR}, #{templateName,jdbcType=INTEGER}, #{bizType,jdbcType=VARCHAR}, 
+    values (#{templateCode,jdbcType=VARCHAR}, #{templateName,jdbcType=VARCHAR}, #{bizType,jdbcType=VARCHAR},
       #{config,jdbcType=OTHER}, #{status,jdbcType=VARCHAR})
   </insert>
   <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.jd.easyflow.form.infrastructure.persistence.po.FormTemplate" useGeneratedKeys="true">
@@ -56,7 +56,7 @@
         #{templateCode,jdbcType=VARCHAR},
       </if>
       <if test="templateName != null">
-        #{templateName,jdbcType=INTEGER},
+        #{templateName,jdbcType=VARCHAR},
       </if>
       <if test="bizType != null">
         #{bizType,jdbcType=VARCHAR},
@@ -76,7 +76,7 @@
         template_code = #{templateCode,jdbcType=VARCHAR},
       </if>
       <if test="templateName != null">
-        template_name = #{templateName,jdbcType=INTEGER},
+        template_name = #{templateName,jdbcType=VARCHAR},
       </if>
       <if test="bizType != null">
         biz_type = #{bizType,jdbcType=VARCHAR},
@@ -93,20 +93,20 @@
   <update id="updateByPrimaryKey" parameterType="com.jd.easyflow.form.infrastructure.persistence.po.FormTemplate">
     update form_template
     set template_code = #{templateCode,jdbcType=VARCHAR},
-      template_name = #{templateName,jdbcType=INTEGER},
+      template_name = #{templateName,jdbcType=VARCHAR},
       biz_type = #{bizType,jdbcType=VARCHAR},
       config = #{config,jdbcType=OTHER},
       status = #{status,jdbcType=VARCHAR}
     where id = #{id,jdbcType=BIGINT} and deleted=0
   </update>
- 
+
    <select id="selectByTemplateCode" parameterType="string" resultMap="BaseResultMap">
-    select 
+    select
     <include refid="Base_Column_List" />
     from form_template
     where template_code=#{templateCode} and deleted=0
-  </select> 
-  
+  </select>
+
 
   <sql id="pagerWhere">
     <where>
@@ -123,25 +123,45 @@
     </if>
     </where>
   </sql>
-  
+
+  <!-- Shared order by fragment: supports createdDate / modifiedDate, single or combined. -->
+  <sql id="pagerOrderBy">
+    <if test="sortMap.createdDate != null">
+      order by created_date
+      <choose>
+        <when test="sortMap.createdDate.type == 'desc'">desc</when>
+        <otherwise>asc</otherwise>
+      </choose>
+    </if>
+    <if test="sortMap.modifiedDate != null and sortMap.createdDate != null">
+      , modified_date
+      <choose>
+        <when test="sortMap.modifiedDate.type == 'desc'">desc</when>
+        <otherwise>asc</otherwise>
+      </choose>
+    </if>
+    <if test="sortMap.modifiedDate != null and sortMap.createdDate == null">
+      order by modified_date
+      <choose>
+        <when test="sortMap.modifiedDate.type == 'desc'">desc</when>
+        <otherwise>asc</otherwise>
+      </choose>
+    </if>
+  </sql>
+
   <select id="countByPagerCondition" resultType="long">
     select count(*) from form_template
     <include refid="pagerWhere"/>
   </select>
 
-    <select id="selectByPagerCondition" resultMap="BaseResultMap">
-        select
-        <include refid="Base_Column_List" />
-        from form_template
-        <include refid="pagerWhere" />
-        <if test="sortMap.createdDate != null">
-            order by created_date ${sortMap.createdDate.type}
-        </if>
-        <if test="sortMap.modifiedDate != null">
-            order by modified_date ${sortMap.modifiedDate.type}
-        </if>
-      <if test="page">
-        limit #{start},#{pageSize}
-      </if>
-    </select>  
+  <select id="selectByPagerCondition" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from form_template
+    <include refid="pagerWhere" />
+    <include refid="pagerOrderBy" />
+    <if test="page">
+      limit #{start},#{pageSize}
+    </if>
+  </select>
 </mapper>

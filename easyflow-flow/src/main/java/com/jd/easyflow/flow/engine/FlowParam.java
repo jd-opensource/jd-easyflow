@@ -41,14 +41,11 @@ public class FlowParam implements Serializable {
         this.param = param;
         if (dataMap != null) {
             for (Entry<String, Object> entry : dataMap.entrySet()) {
-                if (entry.getValue() == null) {
-                    this.dataMap.remove(entry.getKey());
-                } else {
+                if (entry.getValue() != null) {
                     this.dataMap.put(entry.getKey(), entry.getValue());
                 }
             }
         }
-        this.dataMap = dataMap;
     }
 
     public FlowParam(String flowId, String nodeId, Object param) {

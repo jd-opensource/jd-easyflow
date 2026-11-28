@@ -209,7 +209,7 @@
         // JSON Data has been set
         this.data.bpmnXmlData = await this.bpmnControl.collect();
         // hack! judge by length
-        if (this.data.bpmnXmlData.length < 1000) {
+        if (this.data.bpmnXmlData.length < 500) {
             this.data.bpmnXmlData = null;
         }
         return this.data;

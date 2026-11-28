@@ -405,6 +405,7 @@ public class FsmParser {
         if (preObj instanceof String) {
             ExpFsmPreHandler preHandler = new ExpFsmPreHandler();
             preHandler.setExp((String) preObj);
+            preHandler.postConstruct(expDefinition(preObj), null);
             return preHandler;
         }
         Map<String, Object> pre = (Map<String, Object>) preObj;
@@ -437,6 +438,7 @@ public class FsmParser {
         if (postObj instanceof String) {
             ExpFsmPostHandler postHandler = new ExpFsmPostHandler();
             postHandler.setExp((String) postObj);
+            postHandler.postConstruct(expDefinition(postObj), null);
             return postHandler;
         }
         Map<String, Object> post = (Map<String, Object>) postObj;
@@ -469,6 +471,7 @@ public class FsmParser {
         if (preObj instanceof String) {
             ExpTransitionPreHandler preHandler = new ExpTransitionPreHandler();
             preHandler.setExp((String) preObj);
+            preHandler.postConstruct(expDefinition(preObj), null);
             return preHandler;
         }
         Map<String, Object> pre = (Map<String, Object>) preObj;
@@ -502,6 +505,7 @@ public class FsmParser {
         if (actionObj instanceof String) {
             ExpTransitionAction transAction = new ExpTransitionAction();
             transAction.setExp((String) actionObj);
+            transAction.postConstruct(expDefinition(actionObj), null);
             return transAction;
         }
         Map<String, Object> action = (Map<String, Object>) actionObj;
@@ -534,6 +538,7 @@ public class FsmParser {
         if (postObj instanceof String) {
             ExpTransitionPostHandler postHandler = new ExpTransitionPostHandler();
             postHandler.setExp((String) postObj);
+            postHandler.postConstruct(expDefinition(postObj), null);
             return postHandler;
         }
         Map<String, Object> post = (Map<String, Object>) postObj;
@@ -571,6 +576,7 @@ public class FsmParser {
         } else if (DefConstants.TST_POST_TYPE_FIXED.equals(type) || post.containsKey(DefConstants.TST_POST_PROP_TO)) {
             Object nextState = (Object) post.get(DefConstants.TST_POST_PROP_TO);
             FixedTransitionPostHandler postHandler = new FixedTransitionPostHandler(nextState);
+            postHandler.postConstruct(post, null);
             return postHandler;
         }
         throw new IllegalArgumentException("Param illegal:" + post);
@@ -586,8 +592,10 @@ public class FsmParser {
         List<FsmParseEventListener> parseListeners = new ArrayList<>();
         for (Object listenerObj : parseListenerConfList) {
             if (listenerObj instanceof String) {
-                ExpFsmParseEventListener parseListener = new ExpFsmParseEventListener((String) listenerObj);
-                parseListeners.add(parseListener);
+                if (parseEl) {
+                    ExpFsmParseEventListener parseListener = new ExpFsmParseEventListener((String) listenerObj);
+                    parseListeners.add(parseListener);
+                }
             } else {
                 Map<String, Object> listener = (Map<String, Object>) listenerObj;
                 String type = (String) listener.get(DefConstants.COMMON_PROP_TYPE);
@@ -647,6 +655,16 @@ public class FsmParser {
         Map<String, Object> context = new HashMap<>(3);
         context.put("definition", currentDef);
         return context;
+    }
+
+    /**
+     * Build a definition map for the string shorthand form, keeping postConstruct consistent
+     * with the map form.
+     */
+    private static Map<String, Object> expDefinition(Object expObj) {
+        Map<String, Object> definition = new HashMap<>(2);
+        definition.put(DefConstants.COMMON_PROP_EXP, expObj);
+        return definition;
     }
 
     public static List<FsmParseEventListener> getPreListeners() {

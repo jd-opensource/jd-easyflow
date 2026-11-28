@@ -1,19 +1,19 @@
 package com.jd.easyflow.admin.form.adapter.page;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.context.request.NativeWebRequest;
-import org.springframework.web.context.request.WebRequest;
 
 import com.jd.easyflow.admin.form.adapter.page.converter.PagerConverter;
 import com.jd.easyflow.common.adapter.export.dto.ExportRequest;
 import com.jd.easyflow.common.adapter.export.dto.ExportResponse;
+import com.jd.easyflow.common.adapter.export.dto.pager.PagerResult;
 import com.jd.easyflow.common.adapter.export.util.ExportResponseUtil;
 import com.jd.easyflow.common.adapter.page.BasePageController;
 import com.jd.easyflow.common.dto.DataResponse;
@@ -23,7 +23,7 @@ import com.jd.easyflow.form.adapter.export.dto.FormTemplateDTO;
 import com.jd.easyflow.objects.factory.ObjectFactorys;
 
 /**
- * 
+ *
  * @author liyuliang5
  *
  */
@@ -39,15 +39,18 @@ public class FormTemplateAdminController extends BasePageController {
 
     @RequestMapping("easyflow/formTemplate/ajax/getListData")
     @ResponseBody
-    public DataResponse<com.jd.easyflow.common.adapter.export.dto.pager.PagerResult> getData(NativeWebRequest request) {
+    public DataResponse<PagerResult> getData(NativeWebRequest request) {
         PagerCondition condition = getPagerCondition(request);
-        ExportResponse<com.jd.easyflow.common.adapter.export.dto.pager.PagerResult> response = getFormTemplateExport()
+        checkPageParams(condition);
+        ExportResponse<PagerResult> response = getFormTemplateExport()
                 .find(new ExportRequest(PagerConverter.INSTANCE.convert(condition)));
-        response.getData().getList().forEach(o -> {
-            ((FormTemplateDTO) o).setConfig(null);
-        });
-        return new DataResponse<com.jd.easyflow.common.adapter.export.dto.pager.PagerResult>(
-                ExportResponseUtil.unwrap(response));
+        PagerResult pagerResult = ExportResponseUtil.unwrap(response);
+        List list = pagerResult == null ? null : pagerResult.getList();
+        if (list != null) {
+            // Config may be a large JSON, do not send it to the list page.
+            list.forEach(o -> ((FormTemplateDTO) o).setConfig(null));
+        }
+        return new DataResponse<>(pagerResult);
     }
 
     @RequestMapping("easyflow/formTemplate/formTemplateDetail")
@@ -73,25 +76,38 @@ public class FormTemplateAdminController extends BasePageController {
     @RequestMapping("easyflow/formTemplate/ajax/add")
     @ResponseBody
     public DataResponse<Void> add(FormTemplateDTO formTemplate) {
-        getFormTemplateExport().add(new ExportRequest(formTemplate));
-        return new DataResponse<>();
+        ExportResponse<Void> response = getFormTemplateExport().add(new ExportRequest(formTemplate));
+        return buildResult(response);
     }
 
     @RequestMapping("easyflow/formTemplate/ajax/edit")
     @ResponseBody
     public DataResponse<Void> edit(FormTemplateDTO formTemplate) {
-        getFormTemplateExport().update(new ExportRequest(formTemplate));
-        return new DataResponse<>();
+        ExportResponse<Void> response = getFormTemplateExport().update(new ExportRequest(formTemplate));
+        return buildResult(response);
     }
 
     @RequestMapping("easyflow/formTemplate/ajax/getTemplate")
     @ResponseBody
     public DataResponse<Map<String, Object>> getTemplate(String templateCode) {
         ExportResponse<FormTemplateDTO> response = getFormTemplateExport().get(new ExportRequest(templateCode));
+        FormTemplateDTO formTemplate = ExportResponseUtil.unwrap(response);
         Map<String, Object> result = new HashMap<>();
-        String config = null == ExportResponseUtil.unwrap(response) ? null : ExportResponseUtil.unwrap(response).getConfig();
-        result.put("config", config);
+        result.put("config", formTemplate == null ? null : formTemplate.getConfig());
         return new DataResponse<>(result);
+    }
+
+    /**
+     * Convert an export response to a page response, so that a failed operation is
+     * reported to the front end instead of always returning success.
+     */
+    private DataResponse<Void> buildResult(ExportResponse<Void> response) {
+        DataResponse<Void> result = new DataResponse<>();
+        if (response == null || !response.isSuccess()) {
+            result.setResultCode(response == null ? null : response.getResCode());
+            result.setResultMsg(response == null ? null : response.getResDesc());
+        }
+        return result;
     }
 
     public FormTemplateExport getFormTemplateExport() {

@@ -31,7 +31,7 @@ public class ExpFlowEventListener extends BaseFlowEventListener {
         data.put("event", flowEvent);
         ElEvaluator evaluator = elEvaluator;
         if (evaluator == null && flowEvent.getContext() != null) {
-            elEvaluator = flowEvent.getContext().getElEvaluator();
+            evaluator = flowEvent.getContext().getElEvaluator();
         }
         if (evaluator == null) {
             evaluator = ElFactory.get();

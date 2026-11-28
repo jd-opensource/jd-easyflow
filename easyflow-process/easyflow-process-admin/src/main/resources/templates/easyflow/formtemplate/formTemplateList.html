@@ -68,7 +68,7 @@
                 }
             },
             {field: 'templateName', title: '[(#{easyflow.form.admin.page.formTemplateList.templateName})]'},
-            {field: 'state', title: '[(#{easyflow.form.admin.page.formTemplateList.state})]', formatter:function(data){
+            {field: 'status', title: '[(#{easyflow.form.admin.page.formTemplateList.state})]', formatter:function(data){
                 return {"VALID":"[(#{easyflow.form.admin.page.formTemplateList.valid})]","INVALID":"[(#{easyflow.form.admin.page.formTemplateList.invalid})]"}[data];
             }},
             {field: 'createdDate', title: '[(#{easyflow.form.admin.page.formTemplateList.createdDate})]', sortable: true},

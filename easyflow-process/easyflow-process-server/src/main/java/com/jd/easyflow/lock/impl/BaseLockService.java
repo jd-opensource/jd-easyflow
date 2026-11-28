@@ -36,7 +36,7 @@ public abstract class BaseLockService implements LockService {
     
     private boolean optimizeByLocalSync = true;
     
-    private int retryTimesOnAccquireLockException = 1;
+    private int retryTimesOnAcquireLockException = 1;
     
     private int retryTimesOnReleaseLockException = 1;
     
@@ -81,19 +81,19 @@ public abstract class BaseLockService implements LockService {
         return lock(lockBizType, bizKey, lockSecond, waitSecond, defaultSleepMillis, generateRequestId(), throwExceptionOnLock);
     }
     
-    public String lock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMills, String requestId,
+    public String lock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMillis, String requestId,
             boolean throwExceptionOnLock) {
         String key = buildLockKey(lockBizType, bizKey);
-        return lockWithKey(key, lockSeconds, Duration.ofSeconds(waitSeconds), sleepMills, requestId, throwExceptionOnLock);
+        return lockWithKey(key, lockSeconds, Duration.ofSeconds(waitSeconds), sleepMillis, requestId, throwExceptionOnLock);
     }
     
-    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMills,
+    public String lockWithKey(String lockKey, int lockSecond, Duration waitDuration, int sleepMillis,
             boolean throwExceptionOnLock) {
-        return lockWithKey(lockKey, lockSecond, waitDuration, sleepMills,
+        return lockWithKey(lockKey, lockSecond, waitDuration, sleepMillis,
                 generateRequestId(), throwExceptionOnLock);
     }
     
-    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMills, String requestId,
+    public String lockWithKey(String key, int lockSeconds, Duration waitDuration, int sleepMillis, String requestId,
                        boolean throwExceptionOnLock) {
         if (lockSeconds < 0) {
             if (lockSeconds == RENEW_LOCK_SECONDS) {
@@ -111,10 +111,10 @@ public abstract class BaseLockService implements LockService {
         if (logger.isDebugEnabled()) {
             logger.debug("Start lock, key:" + key);
         }
-        if (sleepMills < 5) {
-            sleepMills = 5;
+        if (sleepMillis < 5) {
+            sleepMillis = 5;
         }
-        long waitMills = waitDuration.toMillis();
+        long waitMillis = waitDuration.toMillis();
         if (requestId == null) {
             requestId = generateRequestId();
         }
@@ -123,9 +123,9 @@ public abstract class BaseLockService implements LockService {
         }
         try {
         while (true) {
-            if (!optimizeByLocalSync || isLockAccquireThread(key)) {
-                boolean result = accquireLockWithRetry(key, requestId, lockSeconds);
-                logger.info("Accquire lock " + result + " key:" + key);
+            if (!optimizeByLocalSync || isLockAcquireThread(key)) {
+                boolean result = acquireLockWithRetry(key, requestId, lockSeconds);
+                logger.info("Acquire lock " + result + " key:" + key);
                 if (result) {
                     if (renew) {
                         RenewLockInfo lockInfo = new RenewLockInfo(key, requestId, System.currentTimeMillis() + lockSeconds * 1000L, Thread.currentThread().getId(), true);
@@ -136,13 +136,13 @@ public abstract class BaseLockService implements LockService {
                     break;
                 }
             }
-            if (waitMills > 0) {
+            if (waitMillis > 0) {
                 try {
-                    Thread.sleep(sleepMills);
+                    Thread.sleep(sleepMillis);
                 } catch (InterruptedException e) {
                     throw new EasyFlowException(e);
                 }
-                waitMills -= sleepMills;
+                waitMillis -= sleepMillis;
             } else {
                 if (throwExceptionOnLock) {
                     throw new EasyFlowException("Lock fail,key:"+ key);
@@ -164,15 +164,15 @@ public abstract class BaseLockService implements LockService {
 
     }
     
-    protected boolean accquireLockWithRetry(String key, String requestId, int lockSeconds) {
+    protected boolean acquireLockWithRetry(String key, String requestId, int lockSeconds) {
         try {
-            boolean result = accquireLock(key, requestId, lockSeconds);
+            boolean result = acquireLock(key, requestId, lockSeconds);
             return result;
         } catch (Exception e) {
-            if (retryTimesOnAccquireLockException < 1) {
+            if (retryTimesOnAcquireLockException < 1) {
                 throw e;
             }
-            logger.warn("accquire lock exception:" + e.getMessage() + ",start retry", e);
+            logger.warn("acquire lock exception:" + e.getMessage() + ",start retry", e);
             int retryTimes = 0;
             while (true) {
                 retryTimes++;
@@ -181,8 +181,8 @@ public abstract class BaseLockService implements LockService {
                     logger.info("retry success, currentRequestId:" + currentRequestId + " requestId:" + requestId);
                     return requestId.equals(currentRequestId);
                 } catch (Exception e2) {
-                    logger.warn("accquire lock retry exception:" + e.getMessage(), e);
-                    if (retryTimes >= retryTimesOnAccquireLockException) {
+                    logger.warn("acquire lock retry exception:" + e.getMessage(), e);
+                    if (retryTimes >= retryTimesOnAcquireLockException) {
                         throw e2;
                     }
                 }
@@ -191,7 +191,7 @@ public abstract class BaseLockService implements LockService {
 
     }
     
-    protected abstract boolean accquireLock(String key, String requestId, int lockSeconds);
+    protected abstract boolean acquireLock(String key, String requestId, int lockSeconds);
     
     protected boolean releaseLockWithRetry(String key, String requestId) {
         try {
@@ -240,7 +240,7 @@ public abstract class BaseLockService implements LockService {
         });
     }
     
-    private boolean isLockAccquireThread(String lockKey) {
+    private boolean isLockAcquireThread(String lockKey) {
         List<Long> lockThreadList = localLockMap.get(lockKey);
         return lockThreadList.get(0) == Thread.currentThread().getId();
     }
@@ -288,13 +288,13 @@ public abstract class BaseLockService implements LockService {
         return doInLock(lockBizType, bizKey, defaultLockSeconds, defaultWaitSeconds, defaultSleepMillis, generateRequestId(), true, repeatableAction);
     }
     
-    public <T>T doInlock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction) {
+    public <T>T doInLock(String lockBizType, String bizKey, int lockSecond, int waitSecond, Supplier<T> repeatableAction) {
         return doInLock(lockBizType, bizKey, lockSecond, waitSecond, defaultSleepMillis, generateRequestId(), true, repeatableAction);
     }
     
-    private <T> T doInLock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMills,
+    private <T> T doInLock(String lockBizType, String bizKey, int lockSeconds, int waitSeconds, int sleepMillis,
             String requestId, boolean throwExceptionOnLock, Supplier<T> repeatableAction) {
-        requestId = lock(lockBizType, bizKey, lockSeconds, waitSeconds, sleepMills, requestId, throwExceptionOnLock);
+        requestId = lock(lockBizType, bizKey, lockSeconds, waitSeconds, sleepMillis, requestId, throwExceptionOnLock);
         if (requestId == null) {
             return null;
         }
@@ -306,9 +306,9 @@ public abstract class BaseLockService implements LockService {
     }
     
     
-    public <T> T doInLockWithKey(String lockKey, int lockSeconds, Duration waitDuration, int sleepMills,
+    public <T> T doInLockWithKey(String lockKey, int lockSeconds, Duration waitDuration, int sleepMillis,
             String requestId, boolean throwExceptionOnLock, Supplier<T> repeatableAction) {
-        requestId = lockWithKey(lockKey, lockSeconds, waitDuration, sleepMills, requestId, throwExceptionOnLock);
+        requestId = lockWithKey(lockKey, lockSeconds, waitDuration, sleepMillis, requestId, throwExceptionOnLock);
         if (requestId == null) {
             return null;
         }
@@ -350,8 +350,15 @@ public abstract class BaseLockService implements LockService {
             long currentTime = System.currentTimeMillis();
             if (lockInfo.expireTime - renewBeforeExpiredSeconds * 1000L < currentTime) {
                 try {
-                    renewLock(lockInfo.key, lockInfo.requestId, renewLockSeconds);
-                    lockInfo.renewTimes++;
+                    boolean renewed = renewLock(lockInfo.key, lockInfo.requestId, renewLockSeconds);
+                    if (renewed) {
+                        // Refresh the expire time, otherwise the lock is renewed on every loop.
+                        lockInfo.expireTime = System.currentTimeMillis() + renewLockSeconds * 1000L;
+                        lockInfo.renewTimes++;
+                    } else {
+                        logger.warn("renew lock fail, lock may be expired or released, key:" + lockInfo.key
+                                + ", requestId:" + lockInfo.requestId);
+                    }
                 } catch (Exception e) {
                     logger.warn("renewlock exception, key:" +lockInfo.key + "," + e.getMessage(), e);
                 }
@@ -373,12 +380,12 @@ public abstract class BaseLockService implements LockService {
     }
 
     
-    public int getRetryTimesOnAccquireLockException() {
-        return retryTimesOnAccquireLockException;
+    public int getRetryTimesOnAcquireLockException() {
+        return retryTimesOnAcquireLockException;
     }
 
-    public void setRetryTimesOnAccquireLockException(int retryTimesOnAccquireLockException) {
-        this.retryTimesOnAccquireLockException = retryTimesOnAccquireLockException;
+    public void setRetryTimesOnAcquireLockException(int retryTimesOnAcquireLockException) {
+        this.retryTimesOnAcquireLockException = retryTimesOnAcquireLockException;
     }
 
     public int getRetryTimesOnReleaseLockException() {

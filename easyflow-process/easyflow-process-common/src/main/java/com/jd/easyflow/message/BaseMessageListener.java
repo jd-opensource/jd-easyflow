@@ -47,7 +47,7 @@ public abstract class BaseMessageListener<T> implements MessageListener {
         if (!validate(request, message)) {
             return;
         }
-        logger.info("Start process message,topic:{}, bizId:{}, content:{}", message.getMsgTopic(), message.getMsgTopic(), message.getText());
+        logger.info("Start process message,topic:{}, bizId:{}, content:{}", message.getMsgTopic(), message.getBizId(), message.getText());
         try {
             process(request, message);
         } catch (Exception e) {

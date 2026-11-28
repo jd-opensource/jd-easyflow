@@ -30,11 +30,19 @@ public class ExpTransitionPostHandler extends AbstractTransitionPostHandler {
 	    if (context.isLogOn() && logger.isInfoEnabled()) {
 	        logger.info("EVAL SPEL:" + exp);
 	    }
-		String result = context.getElEvaluator().eval(exp, transitionContext, context, null);
+		Object result = context.getElEvaluator().eval(exp, transitionContext, context, null);
 		if (context.isLogOn() && logger.isInfoEnabled()) {
 		    logger.info("SPEL RESULT:" + result);
 		}
-		return new PostHandleResult(result);
+		if (result == null) {
+		    return null;
+		}
+		// Expression may return PostHandleResult directly, then use it as the final result.
+		if (result instanceof PostHandleResult) {
+		    return (PostHandleResult) result;
+		}
+		// Otherwise the result should be the post state ID, otherwise ClassCastException is expected.
+		return new PostHandleResult((String) result);
 	}
 
 	public String getExp() {

@@ -123,7 +123,7 @@ public abstract class CoreFlowEngine implements FlowEngine {
     
 
     /**
-     * Start flow engine, exeucte flow.
+     * Start flow engine, execute flow.
      */
     @Override
     public FlowResult execute(FlowParam param) {

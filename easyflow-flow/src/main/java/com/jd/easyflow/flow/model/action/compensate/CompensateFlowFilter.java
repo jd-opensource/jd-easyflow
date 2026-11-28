@@ -63,7 +63,7 @@ public class CompensateFlowFilter extends BaseFlowFilter {
             }
             boolean hasNext = false;
             for (NodeContext next : nodeContext.getNextNodes()) {
-                if (! Boolean.TRUE.equals(nodeContext.get(FlowConstants.NODECTX_COMPENSATE_NODE_FLAG))) {
+                if (! Boolean.TRUE.equals(next.get(FlowConstants.NODECTX_COMPENSATE_NODE_FLAG))) {
                     hasNext = true;
                     break;
                 }

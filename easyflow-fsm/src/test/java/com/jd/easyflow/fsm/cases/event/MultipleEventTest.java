@@ -43,7 +43,7 @@ public class MultipleEventTest {
         param2.setFsmId("multiple_event");
         param2.setEventId("_state_enter");
         param2.setCurrentStateId("WHITELIST");
-        FsmResult result2 = fsm.run(param1);
+        FsmResult result2 = fsm.run(param2);
         Assert.assertEquals(true, result2.getLastTransitionResult());
     }
 }
